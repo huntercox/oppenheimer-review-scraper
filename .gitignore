@@ -1,9 +1,36 @@
+# Dependencies and generated builds
 node_modules/
 dist/
 coverage/
+*.tsbuildinfo
+
+# Credentials and local environment configuration
 .env
-data/*.db
-data/*.db-journal
-data/captures/
+.env.*
+!.env.example
+
+# Local corpus databases, exports, and extraction diagnostics
+data/*
+!data/.gitkeep
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Test and browser output
 playwright-report/
 test-results/
+blob-report/
+
+# Logs and temporary files
+*.log
+*.tmp
+.eslintcache
+
+# Editor and operating-system metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
