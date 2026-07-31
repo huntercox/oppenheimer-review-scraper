@@ -1,0 +1,14 @@
+{
+  "page": 2,
+  "results": [
+    {
+      "id": "review-2",
+      "author": "Grace Viewer",
+      "author_details": { "rating": 7 },
+      "content": "The Trinity sequence emphasizes consequence.",
+      "created_at": "2023-07-24T00:00:00Z",
+      "url": "https://www.themoviedb.org/review/review-2"
+    }
+  ],
+  "total_pages": 2
+}

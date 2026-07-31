@@ -1,0 +1,16 @@
+CREATE TABLE "Movie" ("id" TEXT NOT NULL PRIMARY KEY, "title" TEXT NOT NULL, "releaseYear" INTEGER NOT NULL, "tmdbId" INTEGER, "imdbId" TEXT, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" DATETIME NOT NULL);
+CREATE UNIQUE INDEX "Movie_tmdbId_key" ON "Movie"("tmdbId");
+CREATE UNIQUE INDEX "Movie_imdbId_key" ON "Movie"("imdbId");
+CREATE TABLE "Review" ("id" TEXT NOT NULL PRIMARY KEY, "movieId" TEXT NOT NULL, "source" TEXT NOT NULL, "sourceRecordId" TEXT, "canonicalUrl" TEXT, "author" TEXT, "title" TEXT, "outlet" TEXT, "publishedAt" DATETIME, "collectedAt" DATETIME NOT NULL, "numericScore" REAL, "scoreScale" REAL, "reviewText" TEXT NOT NULL, "excerpt" TEXT, "language" TEXT, "sourceType" TEXT NOT NULL, "metadata" JSONB NOT NULL, "contentHash" TEXT NOT NULL, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" DATETIME NOT NULL, CONSTRAINT "Review_movieId_fkey" FOREIGN KEY ("movieId") REFERENCES "Movie" ("id") ON DELETE CASCADE ON UPDATE CASCADE);
+CREATE UNIQUE INDEX "Review_source_sourceRecordId_key" ON "Review"("source", "sourceRecordId");
+CREATE INDEX "Review_movieId_idx" ON "Review"("movieId");
+CREATE INDEX "Review_canonicalUrl_idx" ON "Review"("canonicalUrl");
+CREATE INDEX "Review_contentHash_idx" ON "Review"("contentHash");
+CREATE INDEX "Review_source_idx" ON "Review"("source");
+CREATE TABLE "ReviewVersion" ("id" TEXT NOT NULL PRIMARY KEY, "reviewId" TEXT NOT NULL, "reviewText" TEXT NOT NULL, "contentHash" TEXT NOT NULL, "metadata" JSONB NOT NULL, "collectedAt" DATETIME NOT NULL, "supersededAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "ReviewVersion_reviewId_fkey" FOREIGN KEY ("reviewId") REFERENCES "Review" ("id") ON DELETE CASCADE ON UPDATE CASCADE);
+CREATE INDEX "ReviewVersion_reviewId_idx" ON "ReviewVersion"("reviewId");
+CREATE TABLE "CollectionRun" ("id" TEXT NOT NULL PRIMARY KEY, "source" TEXT NOT NULL, "startedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "completedAt" DATETIME, "status" TEXT NOT NULL, "recordsDiscovered" INTEGER NOT NULL DEFAULT 0, "recordsCreated" INTEGER NOT NULL DEFAULT 0, "recordsUpdated" INTEGER NOT NULL DEFAULT 0, "errorMessage" TEXT);
+CREATE INDEX "CollectionRun_source_startedAt_idx" ON "CollectionRun"("source", "startedAt");
+CREATE TABLE "ThemeTag" ("id" TEXT NOT NULL PRIMARY KEY, "slug" TEXT NOT NULL, "label" TEXT NOT NULL, "description" TEXT);
+CREATE UNIQUE INDEX "ThemeTag_slug_key" ON "ThemeTag"("slug");
+CREATE TABLE "ReviewTheme" ("reviewId" TEXT NOT NULL, "themeId" TEXT NOT NULL, "relevance" REAL, "notes" TEXT, "assignedBy" TEXT NOT NULL, "assignedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY ("reviewId", "themeId"), CONSTRAINT "ReviewTheme_reviewId_fkey" FOREIGN KEY ("reviewId") REFERENCES "Review" ("id") ON DELETE CASCADE ON UPDATE CASCADE, CONSTRAINT "ReviewTheme_themeId_fkey" FOREIGN KEY ("themeId") REFERENCES "ThemeTag" ("id") ON DELETE CASCADE ON UPDATE CASCADE);

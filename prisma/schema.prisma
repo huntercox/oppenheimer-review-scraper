@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Movie {
+  id          String   @id
+  title       String
+  releaseYear Int
+  tmdbId      Int?     @unique
+  imdbId      String?  @unique
+  reviews     Review[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Review {
+  id             String          @id @default(cuid())
+  movieId        String
+  movie          Movie           @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  source         String
+  sourceRecordId String?
+  canonicalUrl   String?
+  author         String?
+  title          String?
+  outlet         String?
+  publishedAt    DateTime?
+  collectedAt    DateTime
+  numericScore   Float?
+  scoreScale     Float?
+  reviewText     String
+  excerpt        String?
+  language       String?
+  sourceType     String
+  metadata       Json
+  contentHash    String
+  versions       ReviewVersion[]
+  themes         ReviewTheme[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@unique([source, sourceRecordId])
+  @@index([movieId])
+  @@index([canonicalUrl])
+  @@index([contentHash])
+  @@index([source])
+}
+
+model ReviewVersion {
+  id          String   @id @default(cuid())
+  reviewId    String
+  review      Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  reviewText  String
+  contentHash String
+  metadata    Json
+  collectedAt DateTime
+  supersededAt DateTime @default(now())
+
+  @@index([reviewId])
+}
+
+model CollectionRun {
+  id                String    @id @default(cuid())
+  source            String
+  startedAt         DateTime  @default(now())
+  completedAt       DateTime?
+  status            String
+  recordsDiscovered Int       @default(0)
+  recordsCreated    Int       @default(0)
+  recordsUpdated    Int       @default(0)
+  errorMessage      String?
+
+  @@index([source, startedAt])
+}
+
+model ThemeTag {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  label       String
+  description String?
+  reviews     ReviewTheme[]
+}
+
+model ReviewTheme {
+  reviewId   String
+  themeId    String
+  relevance  Float?
+  notes      String?
+  assignedBy String
+  review     Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  theme      ThemeTag @relation(fields: [themeId], references: [id], onDelete: Cascade)
+  assignedAt DateTime @default(now())
+
+  @@id([reviewId, themeId])
+}

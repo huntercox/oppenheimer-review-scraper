@@ -1,0 +1,15 @@
+{
+  "page": 1,
+  "results": [
+    {
+      "id": "review-1",
+      "author": "Ada Critic",
+      "author_details": { "name": "Ada Critic", "rating": 8 },
+      "content": "A formally audacious historical drama.",
+      "created_at": "2023-07-22T00:00:00Z",
+      "updated_at": "2023-07-23T00:00:00Z",
+      "url": "https://www.themoviedb.org/review/review-1"
+    }
+  ],
+  "total_pages": 2
+}
